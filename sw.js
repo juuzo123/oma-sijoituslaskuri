@@ -24,7 +24,7 @@ self.addEventListener("activate", event => {
       return Promise.all(
         keys
           .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
+          .map(key => caches.(key))
       );
     })
   );
