@@ -1,8 +1,8 @@
-
 {
+  "id": "./",
   "name": "Oma sijoituslaskuri",
   "short_name": "Sijoituslaskuri",
-  "description": "Henkilökohtainen sijoitusten laskuri",
+  "description": "Henkilökohtainen sijoitus- ja eläkelaskuri",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
