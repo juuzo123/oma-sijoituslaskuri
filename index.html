@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fi"></html>
+
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101820">
+<meta name="description" content="Henkilökohtainen sijoitus- ja eläkelaskuri">
+<title>Oma sijoituslaskuri</title>
+
+<link rel="manifest" href="manifest.json">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 14px;
+  background: #101820;
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 760px;
+  margin: auto;
+}
+
+h1 {
+  text-align: center;
+  color: #60a5fa;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #94a3b8;
+  margin-bottom: 22px;
+}
+
+h2 {
+  font-size: 19px;
+  color: #93c5fd;
+  margin-top: 8px;
+}
+
+h3 { margin-top: 4px; }
+
+.card, .chartbox {
+  background: #1e293b;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.plan { border-left: 4px solid #60a5fa; }
+.plan.b { border-color: #34d399; }
+.plan.c { border-color: #fbbf24; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-top: 12px;
+}
+
+input, select {
+  width: 100%;
+  padding: 11px;
+  margin-top: 5px;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  background: #0f172a;
+  color: white;
+  font-size: 16px;
+}
+
+input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.result {
+  background: #0f172a;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid #334155;
+  font-size: 14px;
+}
+
+.result-row:last-child { border-bottom: none; }
+
+.value {
+  font-weight: bold;
+  text-align: right;
+}
+
+.big {
+  font-size: 23px;
+  color: #4ade80;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.chartarea {
+  position: relative;
+  height: 250px;
+  width: 100%;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 15px;
+  cursor: pointer;
+}
+
+button:active { background: #1d4ed8; }
+
+.note {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.status {
+  padding: 10px;
+  background: #172554;
+  border-radius: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.app-button {
+  background: #166534;
+  display: none;
+}
+
+@media(max-width: 450px) {
+  body { padding: 10px; }
+  .grid { gap: 9px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>📈 Oma sijoituslaskuri</h1>
+<p class="subtitle">Sijoittaminen, eläke ja pörssin vaihtelut</p>
+
+<button id="installButton" class="app-button">
+  Asenna sovellus puhelimeen
+</button>
+
+<div class="card">
+<h2>1. Lähtötiedot</h2>
+
+<div class="grid">
+  <div>
+    <label>Nykyinen ikä</label>
+    <input id="age" type="number" value="37" min="1">
+  </div>
+  <div>
+    <label>Eläkkeelle jäämisikä</label>
+    <input id="retireAge" type="number" value="60" min="1">
+  </div>
+  <div>
+    <label>Alkupääoma (€)</label>
+    <input id="capital" type="number" value="0" min="0">
+  </div>
+  <div>
+    <label>Inflaatio vuodessa (%)</label>
+    <input id="inflation" type="number" value="2" step="0.1">
+  </div>
+</div>
+</div>
+
+<h2>2. Sijoitussuunnitelmat</h2>
+
+<div class="card plan">
+<h3>Suunnitelma A</h3>
+<div class="grid">
+  <div>
+    <label>Kuukausisijoitus (€)</label>
+    <input id="monthlyA" type="number" value="200" min="0">
+  </div>
+  <div>
+    <label>Tuotto-odotus (%)</label>
+    <input id="returnA" type="number" value="5" step="0.1">
+  </div>
+  <div>
+    <label>Vuosittainen vaihtelu (%)</label>
+    <input id="volA" type="number" value="15" min="0" step="0.5">
+  </div>
+</div>
+<div class="result" id="resultA"></div>
+</div>
+
+<div class="card plan b">
+<h3>Suunnitelma B</h3>
+<div class="grid">
+  <div>
+    <label>Kuukausisijoitus (€)</label>
+    <input id="monthlyB" type="number" value="200" min="0">
+  </div>
+  <div>
+    <label>Tuotto-odotus (%)</label>
+    <input id="returnB" type="number" value="7" step="0.1">
+  </div>
+  <div>
+    <label>Vuosittainen vaihtelu (%)</label>
+    <input id="volB" type="number" value="15" min="0" step="0.5">
+  </div>
+</div>
+<div class="result" id="resultB"></div>
+</div>
+
+<div class="card plan c">
+<h3>Suunnitelma C</h3>
+<div class="grid">
+  <div>
+    <label>Kuukausisijoitus (€)</label>
+    <input id="monthlyC" type="number" value="200" min="0">
+  </div>
+  <div>
+    <label>Tuotto-odotus (%)</label>
+    <input id="returnC" type="number" value="10" step="0.1">
+  </div>
+  <div>
+    <label>Vuosittainen vaihtelu (%)</label>
+    <input id="volC" type="number" value="20" min="0" step="0.5">
+  </div>
+</div>
+<div class="result" id="resultC"></div>
+</div>
+
+<div class="chartbox">
+<h2>3. Sijoitusten kehitys</h2>
+<div class="chartarea">
+  <canvas id="growthChart"></canvas>
+</div>
+</div>
+
+<div class="card">
+<h2>4. Eläkkeen aikaiset nostot</h2>
+
+<label>Käytettävä sijoitussuunnitelma</label>
+<select id="withdrawPlan">
+  <option value="A">Suunnitelma A</option>
+  <option value="B" selected>Suunnitelma B</option>
+  <option value="C">Suunnitelma C</option>
+</select>
+
+<div class="grid">
+  <div>
+    <label>Nostojen loppumisikä</label>
+    <input id="endAge" type="number" value="90" min="1">
+  </div>
+  <div>
+    <label>Vuosittainen nosto (€)</label>
+    <input id="withdrawal" type="number" value="20000" min="0">
+  </div>
+  <div>
+    <label>Tuotto eläkkeellä (%)</label>
+    <input id="retireReturn" type="number" value="5" step="0.1">
+  </div>
+  <div>
+    <label>Vuosittainen vaihtelu (%)</label>
+    <input id="retireVol" type="number" value="15" min="0" step="0.5">
+  </div>
+</div>
+
+<label style="display:flex;align-items:center;gap:8px;margin-top:18px">
+  <input id="inflationWithdrawal" type="checkbox" checked>
+  Korota nostoa vuosittain inflaation mukaan
+</label>
+</div>
+
+<div class="card">
+<h2>5. Pörssiromahdus</h2>
+<p class="note">
+Voit lisätä yhden erillisen pörssiromahduksen eläkevuosien aikana.
+Esimerkiksi -30 % tarkoittaa 30 prosentin laskua kyseisen vuoden tuoton päälle.
+</p>
+
+<div class="grid">
+  <div>
+    <label>Romahdus eläkevuonna</label>
+    <input id="crashYear" type="number" value="2" min="1">
+  </div>
+  <div>
+    <label>Romahduksen suuruus (%)</label>
+    <input id="crashDrop" type="number" value="-30" max="0" step="1">
+  </div>
+</div>
+
+<button id="newMarketButton">🎲 Arvo uusi markkinakehitys</button>
+<p class="note" id="marketInfo"></p>
+</div>
+
+<div class="card">
+<h2>6. Eläkelaskelman tulokset</h2>
+<div id="withdrawResults" class="result"></div>
+</div>
+
+<div class="chartbox">
+<h2>Eläkepääoman kehitys</h2>
+<div class="chartarea">
+  <canvas id="withdrawChart"></canvas>
+</div>
+</div>
+
+<p class="note">
+Laskelma on esimerkkisimulaatio, ei ennuste. Tuotto vaihtelee vuosittain satunnaisesti. Verot, rahastokulut ja muut maksut eivät sisälly laskelmaan.
+</p>
+
+</div>
+
+<script>
+let seed = 12345;
+let growthChart = null;
+let withdrawChart = null;
+let deferredInstallPrompt = null;
+
+function randomGenerator(startSeed) {
+  let s = startSeed >>> 0;
+  return function() {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function normalRandom(rng) {
+  let sum = 0;
+  for (let i = 0; i < 6; i++) sum += rng();
+  return (sum - 3) * 1.414;
+}
+
+function money(value) {
+  return Math.round(value).toLocaleString("fi-FI") + " €";
+}
+
+function number(id) {
+  return Number(document.getElementById(id).value) || 0;
+}
+
+function clampReturn(value) {
+  return Math.max(-0.95, Math.min(1.5, value));
+}
+
+function annualRate(expected, volatility, shock) {
+  return clampReturn(expected + volatility * shock);
+}
+
+function simulateGrowth(monthly, expected, volatility,
+                        years, capital, shocks) {
+  let balance = capital;
+  let invested = capital;
+  let points = [balance];
+
+  for (let y = 0; y < years; y++) {
+    const rate = annualRate(expected, volatility, shocks[y] || 0);
+    const monthlyRate = Math.pow(1 + rate, 1 / 12) - 1;
+
+    for (let m = 0; m < 12; m++) {
+      balance *= (1 + monthlyRate);
+      balance += monthly;
+      invested += monthly;
+    }
+
+    points.push(balance);
+  }
+
+  return { balance, invested, points };
+}
+
+function simulateWithdrawal(startBalance, expected, volatility,
+  years, annualWithdrawal, inflation, increaseWithdrawal,
+  crashYear, crashDrop, shocks) {
+
+  let balance = startBalance;
+  let totalWithdrawn = 0;
+  let points = [balance];
+  let depletedAt = null;
+  let withdrawalThisYear = annualWithdrawal;
+
+  for (let y = 1; y <= years; y++) {
+    let rate = annualRate(expected, volatility, shocks[y - 1] || 0);
+
+    if (y === crashYear && crashDrop < 0) {
+      rate = clampReturn((1 + rate) * (1 + crashDrop) - 1);
+    }
+
+    const monthlyRate = Math.pow(1 + rate, 1 / 12) - 1;
+
+    if (y > 1 && increaseWithdrawal) {
+      withdrawalThisYear *= (1 + inflation);
+    }
+
+    for (let m = 1; m <= 12; m++) {
+      balance *= (1 + monthlyRate);
+
+      const withdrawal = withdrawalThisYear / 12;
+
+      if (balance <= withdrawal) {
+        totalWithdrawn += Math.max(0, balance);
+        balance = 0;
+        depletedAt = (y - 1) + m / 12;
+        break;
+      }
+
+      balance -= withdrawal;
+      totalWithdrawn += withdrawal;
+    }
+
+    points.push(balance);
+    if (balance <= 0) break;
+  }
+
+  return { balance, totalWithdrawn, points, depletedAt };
+}
+
+function resultRow(label, value) {
+  return `<div class="result-row">
+    <span>${label}</span>
+    <span class="value">${value}</span>
+  </div>`;
+}
+
+function newMarket() {
+  seed = Math.floor(Math.random() * 1000000000);
+  document.getElementById("marketInfo").textContent =
+    "Uusi markkinakehitys arvottu. Tunnus: " + seed;
+  calculate();
+}
+
+function calculate() {
+  const age = number("age");
+  const retireAge = number("retireAge");
+  const capital = Math.max(0, number("capital"));
+  const inflation = number("inflation") / 100;
+  const years = Math.floor(retireAge - age);
+  const endAge = number("endAge");
+  const duration = Math.floor(endAge - retireAge);
+
+  const output = document.getElementById("withdrawResults");
+
+  if (age < 1 || retireAge < age || endAge < retireAge ||
+      retireAge < 1 || endAge < 1 || inflation <= -1) {
+    output.innerHTML =
+      "Tarkista iät ja inflaatio. Eläkeikä ei voi olla nykyistä ikää pienempi.";
+    return;
+  }
+
+  const rng = randomGenerator(seed);
+  const shocks = [];
+
+  for (let i = 0; i < Math.max(years, duration, 1); i++) {
+    shocks.push(normalRandom(rng));
+  }
+
+  const plans = {};
+
+  ["A", "B", "C"].forEach(plan => {
+    const monthly = Math.max(0, number("monthly" + plan));
+    const expected = number("return" + plan) / 100;
+    const volatility = Math.max(0, number("vol" + plan)) / 100;
+
+    const simulation = simulateGrowth(
+      monthly, expected, volatility, years, capital, shocks
+    );
+
+    const realBalance = simulation.balance /
+      Math.pow(1 + inflation, years);
+
+    plans[plan] = simulation;
+
+    document.getElementById("result" + plan).innerHTML =
+      `<div class="big">${money(simulation.balance)}</div>` +
+      resultRow("Omat sijoitukset", money(simulation.invested)) +
+      resultRow("Tuotto", money(simulation.balance - simulation.invested)) +
+      resultRow("Arvo nykyrahassa", money(realBalance));
+  });
+
+  drawGrowthChart(years, plans);
+
+  const selected = document.getElementById("withdrawPlan").value;
+  const startBalance = plans[selected].balance;
+  const retireReturn = number("retireReturn") / 100;
+  const retireVol = Math.max(0, number("retireVol")) / 100;
+  const withdrawal = Math.max(0, number("withdrawal"));
+  const increase = document.getElementById("inflationWithdrawal").checked;
+  const crashYear = Math.floor(number("crashYear"));
+  const crashDrop = Math.min(0, number("crashDrop")) / 100;
+
+  const result = simulateWithdrawal(
+    startBalance, retireReturn, retireVol, duration,
+    withdrawal, inflation, increase, crashYear, crashDrop, shocks
+  );
+
+  const realEnd = result.balance /
+    Math.pow(1 + inflation, years + duration);
+
+  let status;
+
+  if (result.depletedAt !== null) {
+    const depletionAge = retireAge + result.depletedAt;
+    status = "Pääoma loppuu noin " +
+      depletionAge.toFixed(1).replace(".", ",") + "-vuotiaana.";
+  } else {
+    status = "Pääomaa on jäljellä laskentajakson lopussa.";
+  }
+
+  output.innerHTML =
+    `<div class="big">${money(result.balance)}</div>` +
+    resultRow("Pääoma eläkkeen alussa", money(startBalance)) +
+    resultRow("Nostoja yhteensä", money(result.totalWithdrawn)) +
+    resultRow("Pääoma nykyrahassa", money(realEnd)) +
+    `<div class="status">${status}</div>`;
+
+  drawWithdrawalChart(retireAge, result.points);
+}
+
+function chartOptions() {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { intersect: false, mode: "index" },
+    plugins: {
+      legend: { labels: { color: "#e2e8f0" } }
+    },
+    scales: {
+      x: {
+        ticks: { color: "#cbd5e1", maxTicksLimit: 8 },
+        grid: { color: "rgba(148,163,184,0.12)" }
+      },
+      y: {
+        ticks: {
+          color: "#cbd5e1",
+          callback: value => value.toLocaleString("fi-FI") + " €"
+        },
+        grid: { color: "rgba(148,163,184,0.12)" }
+      }
+    }
+  };
+}
+
+function drawGrowthChart(years, plans) {
+  const labels = [];
+  for (let i = 0; i <= years; i++) {
+    labels.push("Ikä " + (number("age") + i));
+  }
+
+  if (growthChart) growthChart.destroy();
+
+  growthChart = new Chart(document.getElementById("growthChart"), {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        {
+          label: "A",
+          data: plans.A.points,
+          borderColor: "#60a5fa",
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.15
+        },
+        {
+          label: "B",
+          data: plans.B.points,
+          borderColor: "#34d399",
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.15
+        },
+        {
+          label: "C",
+          data: plans.C.points,
+          borderColor: "#fbbf24",
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.15
+        }
+      ]
+    },
+    options: chartOptions()
+  });
+}
+
+function drawWithdrawalChart(retireAge, points) {
+  const labels = points.map((value, i) => "Ikä " + (retireAge + i));
+
+  if (withdrawChart) withdrawChart.destroy();
+
+  withdrawChart = new Chart(document.getElementById("withdrawChart"), {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        label: "Eläkepääoma",
+        data: points,
+        borderColor: "#4ade80",
+        backgroundColor: "rgba(74,222,128,0.12)",
+        fill: true,
+        borderWidth: 2,
+        pointRadius: 2,
+        tension: 0.15
+      }]
+    },
+    options: chartOptions()
+  });
+}
+
+// Sovelluksen asennuspainike
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  document.getElementById("installButton").style.display = "block";
+});
+
+document.getElementById("installButton").addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById("installButton").style.display = "none";
+});
+
+// Rekisteröidään palvelutyöntekijä offline-käyttöä varten
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.log("Palvelutyöntekijän rekisteröinti epäonnistui:", error);
+    });
+  });
+}
+
+// Laskuri päivittyy automaattisesti, kun tietoja muutetaan
+document.querySelectorAll("input, select").forEach(element => {
+  element.addEventListener("input", calculate);
+  element.addEventListener("change", calculate);
+});
+
+document.getElementById("newMarketButton").addEventListener("click", newMarket);
+
+document.getElementById("marketInfo").textContent =
+  "Markkinakehitys on arvottu kerran. Voit arpoa uuden kehityksen painikkeesta.";
+
+calculate();
+</script>
+</body>
+</html>
