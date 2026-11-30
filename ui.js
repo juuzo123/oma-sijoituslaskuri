@@ -126,7 +126,7 @@
 
     if (input.id.startsWith("monthly")) {
       step = 50;
-      else if (input.id === "capital") step = 500;
+    } else if (input.id === "capital") { step = 500;
     } else if (input.id === "crashDrop") {
       step = 5;
     } else if (input.id === "withdrawal") {
