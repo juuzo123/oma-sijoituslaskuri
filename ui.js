@@ -4,13 +4,13 @@
 
   style.textContent = `
     :root {
-      --green: #39ff88;
-      --green-dark: #123d2a;
-      --black: #080d0a;
-      --panel: #111b15;
-      --border: #254a34;
-      --text: #e8f5ec;
-      --muted: #9ab5a2;
+      --yellow: #faff00;
+      --yellow-dark: #777700;
+      --black: #080808;
+      --panel: #181818;
+      --border: #555500;
+      --text: #f2f2e8;
+      --muted: #b8b89a;
     }
 
     body {
@@ -19,7 +19,7 @@
     }
 
     h1, h2, h3 {
-      color: var(--green) !important;
+      color: var(--yellow) !important;
     }
 
     .subtitle, label, .note {
@@ -30,47 +30,47 @@
       background: var(--panel) !important;
       border: 1px solid var(--border);
       border-radius: 14px;
-      box-shadow: 0 4px 18px rgba(0,0,0,.25);
+      box-shadow: 0 4px 18px rgba(0,0,0,.4);
     }
 
-    .plan { border-left: 4px solid #39ff88 !important; }
-    .plan.b { border-left-color: #00d9a0 !important; }
-    .plan.c { border-left-color: #a3ff57 !important; }
+    .plan { border-left: 4px solid var(--yellow) !important; }
+    .plan.b { border-left-color: #d4d400 !important; }
+    .plan.c { border-left-color: #ffff80 !important; }
 
     input, select {
-      background: #080f0a !important;
+      background: #101010 !important;
       color: white !important;
-      border: 1px solid #326447 !important;
+      border: 1px solid #777700 !important;
       border-radius: 8px !important;
     }
 
     input:focus, select:focus {
-      outline: 1px solid var(--green);
-      border-color: var(--green) !important;
+      outline: 1px solid var(--yellow);
+      border-color: var(--yellow) !important;
     }
 
     .result {
-      background: #0b1710 !important;
-      border: 1px solid #244c34;
+      background: #111111 !important;
+      border: 1px solid #555500;
     }
 
     .big, .value {
-      color: var(--green) !important;
+      color: var(--yellow) !important;
     }
 
     .result-row {
-      border-bottom-color: #254331 !important;
+      border-bottom-color: #444400 !important;
     }
 
     button {
-      background: #174b2d !important;
-      color: var(--green) !important;
-      border: 1px solid #39ff88 !important;
+      background: #333300 !important;
+      color: var(--yellow) !important;
+      border: 1px solid var(--yellow) !important;
       border-radius: 9px !important;
     }
 
     button:active {
-      background: #236c40 !important;
+      background: #555500 !important;
     }
 
     .stepper {
@@ -99,12 +99,12 @@
     }
 
     .status {
-      background: #123d2a !important;
-      color: var(--green) !important;
+      background: #292900 !important;
+      color: var(--yellow) !important;
     }
 
     .app-button {
-      background: #174b2d !important;
+      background: #333300 !important;
     }
 
     @media(max-width: 450px) {
@@ -118,12 +118,19 @@
 
   document.head.appendChild(style);
 
-  // Lisätään plus- ja miinuspainikkeet numerokenttiin
+  // Plus- ja miinuspainikkeet numerokenttiin
   document.querySelectorAll('input[type="number"]').forEach(input => {
     if (input.parentElement.classList.contains("stepper")) return;
 
-    const monthly = input.id.startsWith("monthly");
-    const step = monthly ? 50 : 1;
+    let step = 1;
+
+    if (input.id.startsWith("monthly")) {
+      step = 50;
+    } else if (input.id === "crashDrop") {
+      step = 5;
+    } else if (input.id === "withdrawal") {
+      step = 500;
+    }
 
     const wrapper = document.createElement("div");
     wrapper.className = "stepper";
@@ -163,15 +170,15 @@
     plus.addEventListener("click", () => changeValue(step));
   });
 
-  // Muutetaan kaavioiden värit vihreiksi
+  // Kaavioiden neonkeltaiset värit
   function updateCharts() {
     if (typeof Chart === "undefined") return;
 
-    Chart.defaults.color = "#b8d8c2";
-    Chart.defaults.borderColor = "rgba(57,255,136,0.12)";
+    Chart.defaults.color = "#dadaaa";
+    Chart.defaults.borderColor = "rgba(250,255,0,0.12)";
 
     if (window.growthChart) {
-      const colors = ["#39ff88", "#00d9a0", "#a3ff57"];
+      const colors = ["#faff00", "#d4d400", "#ffff80"];
 
       window.growthChart.data.datasets.forEach((dataset, i) => {
         dataset.borderColor = colors[i % colors.length];
@@ -182,8 +189,8 @@
 
     if (window.withdrawChart) {
       window.withdrawChart.data.datasets.forEach(dataset => {
-        dataset.borderColor = "#39ff88";
-        dataset.backgroundColor = "rgba(57,255,136,0.12)";
+        dataset.borderColor = "#faff00";
+        dataset.backgroundColor = "rgba(250,255,0,0.12)";
       });
 
       window.withdrawChart.update();
