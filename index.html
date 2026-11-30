@@ -196,7 +196,28 @@ button:active { background: #1d4ed8; }
   </div>
 </div>
 </div>
+<div class="card">
+<h2>2. Tavoitelaskuri</h2>
 
+<p class="note">
+Kuinka paljon sinun pitää sijoittaa kuukaudessa päästäksesi tavoitteeseesi?
+Nykyinen alkupääoma otetaan lähtötiedoista.
+</p>
+
+<div class="grid">
+  <div>
+    <label>Tavoitepääoma (€)</label>
+    <input id="targetCapital" type="number" value="300000" min="0">
+  </div>
+
+  <div>
+    <label>Tavoiteaika (vuotta)</label>
+    <input id="targetYears" type="number" value="20" min="1">
+  </div>
+</div>
+
+<div class="result" id="targetResults"></div>
+</div>
 <h2>2. Sijoitussuunnitelmat</h2>
 
 <div class="card plan">
