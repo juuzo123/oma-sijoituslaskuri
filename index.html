@@ -690,7 +690,49 @@ document.getElementById("newMarketButton").addEventListener("click", newMarket);
 
 document.getElementById("marketInfo").textContent =
   "Markkinakehitys on arvottu kerran. Voit arpoa uuden kehityksen painikkeesta.";
+function calculateTarget() {
+  const target = Number(document.getElementById("targetCapital").value);
+  const years = Number(document.getElementById("targetYears").value);
+  const current = Number(document.getElementById("capital").value);
 
+  const result = document.getElementById("targetResults");
+
+  if (target <= 0 || years <= 0 || target <= current) {
+    result.innerHTML = "Tarkista tavoitepääoma ja sijoitusaika.";
+    return;
+  }
+
+  const months = years * 12;
+
+  const rates = [5, 7, 9];
+
+  let html = "<h3>Tarvittava kuukausisijoitus</h3>";
+
+  rates.forEach(rate => {
+    const monthlyRate = Math.pow(1 + rate / 100, 1 / 12) - 1;
+
+    const futureCurrent = current * Math.pow(1 + monthlyRate, months);
+
+    const payment =
+      (target - futureCurrent) *
+      monthlyRate /
+      (Math.pow(1 + monthlyRate, months) - 1);
+
+    html += `
+      <p>
+        <strong>${rate} % vuosituotto:</strong>
+        ${Math.max(0, payment).toLocaleString("fi-FI", {
+          maximumFractionDigits: 0
+        })} €/kk
+      </p>
+    `;
+  });
+
+  result.innerHTML = html;
+}
+
+document.getElementById("targetCapital").addEventListener("input", calculateTarget);
+document.getElementById("targetYears").addEventListener("input", calculateTarget);
 calculate();
 </script>
 <script src="ui.js"></script>
