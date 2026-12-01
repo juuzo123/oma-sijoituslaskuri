@@ -1,4 +1,4 @@
-const CACHE_NAME = "sijoituslaskuri-v5";
+const CACHE_NAME = "sijoituslaskuri-v6";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
