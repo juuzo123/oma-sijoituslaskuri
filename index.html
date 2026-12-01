@@ -709,11 +709,11 @@ function calculateTarget() {
 
   const months = years * 12;
 
-  const rates = [5, 7, 9];
+  const rate = Number(document.getElementById("targetReturn").value);
 
   let html = "<h3>Tarvittava kuukausisijoitus</h3>";
 
-  rates.forEach(rate => {
+  {
     const monthlyRate = Math.pow(1 + rate / 100, 1 / 12) - 1;
 
     const futureCurrent = current * Math.pow(1 + monthlyRate, months);
