@@ -131,6 +131,8 @@
       step = 5;
     } else if (input.id === "withdrawal") {
       step = 500;
+      else if (input.id === "targetCapital") {
+  step = 10000;
     }
 
     const wrapper = document.createElement("div");
