@@ -122,7 +122,7 @@
   document.querySelectorAll('input[type="number"]').forEach(input => {
     if (input.parentElement.classList.contains("stepper")) return;
 
-    let step = 1;
+    let step = input.id === "targetReturn" ? 0.5 : 1;
 
     if (input.id.startsWith("monthly")) {
       step = 50;
